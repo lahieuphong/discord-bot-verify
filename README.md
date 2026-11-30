@@ -117,7 +117,9 @@ The button opens a private modal for **Tên tài khoản**, **Số điện tho�
 **Căn cước công dân**. A valid Vietnamese mobile-number format is required. The
 CCCD field must be filled in but is not checked: any text of 1–32 characters is
 accepted and stored as typed (a well-formed 12-digit number is stored without
-spaces). After submission, the bot upserts
+spaces). A small note under the field tells members it need not be exact but
+that they should remember it, since it is needed to recover the account.
+After submission, the bot upserts
 the `users` record and assigns the configured role. If an old email verification
 record exists for that Discord account, its email is copied into `users.email`.
 Buttons from earlier direct messages keep working for their recipient.

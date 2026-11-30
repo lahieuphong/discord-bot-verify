@@ -10,9 +10,11 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  LabelBuilder,
   MessageFlags,
   ModalBuilder,
   PermissionFlagsBits,
+  TextDisplayBuilder,
   TextInputBuilder,
   TextInputStyle,
   type ButtonInteraction,
@@ -38,6 +40,9 @@ const PHONE_INPUT_ID = 'phone';
 const CCCD_INPUT_ID = 'cccd';
 /** Longest CCCD answer kept (users.cccd is VARCHAR(32)). */
 const CCCD_MAX_LENGTH = 32;
+/** Shown under the CCCD field ("-#" = Discord's small grey subtext). */
+const CCCD_NOTE =
+  '-# Không cần chính xác, nhưng hãy **ghi nhớ** số bạn nhập: bạn sẽ cần nó khi muốn lấy lại tài khoản.';
 
 type VerificationInteraction = ButtonInteraction | ModalSubmitInteraction;
 
@@ -722,40 +727,48 @@ export class UserVerificationService {
   }
 
   private createDetailsModal(target: VerificationTarget): ModalBuilder {
-    const accountNameInput = new TextInputBuilder()
-      .setCustomId(ACCOUNT_NAME_INPUT_ID)
+    // Inputs sit in labels (the current Discord modal layout), which lets the
+    // form show a note right under the CCCD field.
+    const accountName = new LabelBuilder()
       .setLabel('Tên tài khoản')
-      .setPlaceholder('Nguyễn Văn A')
-      .setRequired(true)
-      .setMinLength(1)
-      .setMaxLength(100)
-      .setStyle(TextInputStyle.Short);
-    const phoneInput = new TextInputBuilder()
-      .setCustomId(PHONE_INPUT_ID)
+      .setTextInputComponent(
+        new TextInputBuilder()
+          .setCustomId(ACCOUNT_NAME_INPUT_ID)
+          .setPlaceholder('Nguyễn Văn A')
+          .setRequired(true)
+          .setMinLength(1)
+          .setMaxLength(100)
+          .setStyle(TextInputStyle.Short),
+      );
+    const phone = new LabelBuilder()
       .setLabel('Số điện thoại')
-      .setPlaceholder('0912345678')
-      .setRequired(true)
-      .setMinLength(9)
-      .setMaxLength(20)
-      .setStyle(TextInputStyle.Short);
-    const cccdInput = new TextInputBuilder()
-      .setCustomId(CCCD_INPUT_ID)
+      .setTextInputComponent(
+        new TextInputBuilder()
+          .setCustomId(PHONE_INPUT_ID)
+          .setPlaceholder('0912345678')
+          .setRequired(true)
+          .setMinLength(9)
+          .setMaxLength(20)
+          .setStyle(TextInputStyle.Short),
+      );
+    const cccd = new LabelBuilder()
       .setLabel('Căn cước công dân')
-      .setPlaceholder('Nhập số CCCD (không cần chính xác)')
-      .setRequired(true)
-      .setMinLength(1)
-      .setMaxLength(CCCD_MAX_LENGTH)
-      .setStyle(TextInputStyle.Short);
+      .setTextInputComponent(
+        new TextInputBuilder()
+          .setCustomId(CCCD_INPUT_ID)
+          .setPlaceholder('Nhập số CCCD của bạn')
+          .setRequired(true)
+          .setMinLength(1)
+          .setMaxLength(CCCD_MAX_LENGTH)
+          .setStyle(TextInputStyle.Short),
+      );
 
     return new ModalBuilder()
       .setCustomId(`${DETAILS_MODAL_ID}:${target.guildId}:${target.userId}`)
       .setTitle('Xác thực người dùng')
-      .addComponents(
-        new ActionRowBuilder<TextInputBuilder>().addComponents(
-          accountNameInput,
-        ),
-        new ActionRowBuilder<TextInputBuilder>().addComponents(phoneInput),
-        new ActionRowBuilder<TextInputBuilder>().addComponents(cccdInput),
+      .addLabelComponents(accountName, phone, cccd)
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(CCCD_NOTE),
       );
   }
 

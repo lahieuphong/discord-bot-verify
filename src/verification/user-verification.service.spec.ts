@@ -508,26 +508,26 @@ describe('UserVerificationService', () => {
         custom_id: 'user-verification:details:guild-id:user-id',
         components: [
           expect.objectContaining({
-            components: [
-              expect.objectContaining({
-                custom_id: 'account_name',
-                label: 'Tên tài khoản',
-              }),
-            ],
+            label: 'Tên tài khoản',
+            component: expect.objectContaining({ custom_id: 'account_name' }),
           }),
           expect.objectContaining({
-            components: [expect.objectContaining({ custom_id: 'phone' })],
+            label: 'Số điện thoại',
+            component: expect.objectContaining({ custom_id: 'phone' }),
           }),
           expect.objectContaining({
-            components: [
-              expect.objectContaining({
-                custom_id: 'cccd',
-                label: 'Căn cước công dân',
-                placeholder: 'Nhập số CCCD (không cần chính xác)',
-                min_length: 1,
-                max_length: 32,
-              }),
-            ],
+            label: 'Căn cước công dân',
+            component: expect.objectContaining({
+              custom_id: 'cccd',
+              placeholder: 'Nhập số CCCD của bạn',
+              required: true,
+              min_length: 1,
+              max_length: 32,
+            }),
+          }),
+          // The note under the CCCD field.
+          expect.objectContaining({
+            content: expect.stringContaining('ghi nhớ'),
           }),
         ],
       }),
