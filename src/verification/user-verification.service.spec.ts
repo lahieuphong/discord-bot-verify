@@ -519,7 +519,15 @@ describe('UserVerificationService', () => {
             components: [expect.objectContaining({ custom_id: 'phone' })],
           }),
           expect.objectContaining({
-            components: [expect.objectContaining({ custom_id: 'cccd' })],
+            components: [
+              expect.objectContaining({
+                custom_id: 'cccd',
+                label: 'Căn cước công dân',
+                placeholder: 'Nhập số CCCD (không cần chính xác)',
+                min_length: 1,
+                max_length: 32,
+              }),
+            ],
           }),
         ],
       }),
@@ -601,7 +609,7 @@ describe('UserVerificationService', () => {
     });
   });
 
-  it('rejects a structurally invalid CCCD privately', async () => {
+  it('asks for a CCCD when the field is left blank', async () => {
     const { service } = createService();
     const reply = vi.fn();
     const interaction = {
@@ -611,7 +619,7 @@ describe('UserVerificationService', () => {
       inCachedGuild: () => true,
       fields: {
         getTextInputValue: (id: string) =>
-          id === 'phone' ? '0912345678' : '03715300025A',
+          id === 'phone' ? '0912345678' : id === 'cccd' ? '   ' : 'Nguyễn Văn A',
       },
       deferred: false,
       replied: false,
@@ -624,12 +632,18 @@ describe('UserVerificationService', () => {
     await service.handleInteraction(interaction);
 
     expect(reply).toHaveBeenCalledWith({
-      content: 'Số căn cước công dân không đúng cấu trúc quy định.',
+      content: 'Vui lòng nhập căn cước công dân (tối đa 32 ký tự).',
       flags: MessageFlags.Ephemeral,
     });
   });
 
-  it('normalizes and saves a private-DM submission with the user record', async () => {
+  it.each([
+    ['037153000257', '037153000257'],
+    [' 0371 5300 0257 ', '037153000257'],
+    // Not a real CCCD: accepted as typed, no checking.
+    ['03715300025A', '03715300025A'],
+    ['  không   nhớ ', 'không nhớ'],
+  ])('saves a private-DM submission with CCCD %j as %j', async (typedCccd, savedCccd) => {
     const { service, userUpsert, auditRecord } = createService();
     const addRole = vi.fn();
     const role = {
@@ -663,7 +677,7 @@ describe('UserVerificationService', () => {
     const values: Record<string, string> = {
       account_name: '  Nguyễn   Văn A  ',
       phone: '+84 912 345 678',
-      cccd: '037153000257',
+      cccd: typedCccd,
     };
     const interaction = {
       customId: 'user-verification:details:guild-id:user-id',
@@ -697,7 +711,7 @@ describe('UserVerificationService', () => {
       create: {
         accountName: 'Nguyễn Văn A',
         phone: '0912345678',
-        cccd: '037153000257',
+        cccd: savedCccd,
         guildId: 'guild-id',
         discordUserId: 'user-id',
         email: undefined,
@@ -705,7 +719,7 @@ describe('UserVerificationService', () => {
       update: {
         accountName: 'Nguyễn Văn A',
         phone: '0912345678',
-        cccd: '037153000257',
+        cccd: savedCccd,
         email: undefined,
       },
     });

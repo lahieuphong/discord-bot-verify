@@ -114,8 +114,10 @@ verification channel:
   members who lost the verified role have it restored automatically.
 
 The button opens a private modal for **Tên tài khoản**, **Số điện thoại**, and
-**Căn cước nhân dân**. A valid Vietnamese mobile-number format and a
-structurally valid 12-digit CCCD are required. After submission, the bot upserts
+**Căn cước công dân**. A valid Vietnamese mobile-number format is required. The
+CCCD field must be filled in but is not checked: any text of 1–32 characters is
+accepted and stored as typed (a well-formed 12-digit number is stored without
+spaces). After submission, the bot upserts
 the `users` record and assigns the configured role. If an old email verification
 record exists for that Discord account, its email is copied into `users.email`.
 Buttons from earlier direct messages keep working for their recipient.

@@ -36,6 +36,8 @@ const DETAILS_MODAL_ID = 'user-verification:details';
 const ACCOUNT_NAME_INPUT_ID = 'account_name';
 const PHONE_INPUT_ID = 'phone';
 const CCCD_INPUT_ID = 'cccd';
+/** Longest CCCD answer kept (users.cccd is VARCHAR(32)). */
+const CCCD_MAX_LENGTH = 32;
 
 type VerificationInteraction = ButtonInteraction | ModalSubmitInteraction;
 
@@ -533,15 +535,21 @@ export class UserVerificationService {
       throw new BadRequestException('Số điện thoại không hợp lệ tại Việt Nam.');
     }
 
-    const cccd = normalizeCccd(
-      interaction.fields.getTextInputValue(CCCD_INPUT_ID),
-    );
+    // The CCCD is required but not checked: members may type anything
+    // (1–32 characters, the column size). A well-formed 12-digit number is
+    // still stored without spaces.
+    const cccdInput = interaction.fields
+      .getTextInputValue(CCCD_INPUT_ID)
+      .trim()
+      .replace(/\s+/g, ' ');
 
-    if (!cccd) {
+    if (!cccdInput || cccdInput.length > CCCD_MAX_LENGTH) {
       throw new BadRequestException(
-        'Số căn cước công dân không đúng cấu trúc quy định.',
+        `Vui lòng nhập căn cước công dân (tối đa ${CCCD_MAX_LENGTH} ký tự).`,
       );
     }
+
+    const cccd = normalizeCccd(cccdInput) ?? cccdInput;
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const guild =
@@ -732,11 +740,11 @@ export class UserVerificationService {
       .setStyle(TextInputStyle.Short);
     const cccdInput = new TextInputBuilder()
       .setCustomId(CCCD_INPUT_ID)
-      .setLabel('Căn cước nhân dân')
-      .setPlaceholder('012345678901')
+      .setLabel('Căn cước công dân')
+      .setPlaceholder('Nhập số CCCD (không cần chính xác)')
       .setRequired(true)
-      .setMinLength(12)
-      .setMaxLength(14)
+      .setMinLength(1)
+      .setMaxLength(CCCD_MAX_LENGTH)
       .setStyle(TextInputStyle.Short);
 
     return new ModalBuilder()
