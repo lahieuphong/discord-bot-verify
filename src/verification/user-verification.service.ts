@@ -40,9 +40,13 @@ const PHONE_INPUT_ID = 'phone';
 const CCCD_INPUT_ID = 'cccd';
 /** Longest CCCD answer kept (users.cccd is VARCHAR(32)). */
 const CCCD_MAX_LENGTH = 32;
-/** Shown under the CCCD field ("-#" = Discord's small grey subtext). */
+/**
+ * Shown under the CCCD field. Bots cannot draw a coloured box in a modal (the
+ * yellow one is Discord's own warning), so a quote bar with a warning icon and
+ * bold text makes it stand out.
+ */
 const CCCD_NOTE =
-  '-# Không cần chính xác, nhưng hãy **ghi nhớ** số bạn nhập: bạn sẽ cần nó khi muốn lấy lại tài khoản.';
+  '> ⚠️ **Lưu ý:** CCCD không cần chính xác, nhưng hãy **ghi nhớ số bạn nhập**. Bạn sẽ cần nó khi muốn lấy lại tài khoản.';
 
 type VerificationInteraction = ButtonInteraction | ModalSubmitInteraction;
 
